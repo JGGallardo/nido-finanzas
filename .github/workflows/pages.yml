@@ -39,7 +39,7 @@ jobs:
       - run: flutter test --coverage
       - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/" --no-web-resources-cdn --dart-define="API_BASE_URL=$NIDO_API_BASE_URL" --dart-define=REDIRECT_TO_SERVER=true
         env:
-          NIDO_API_BASE_URL: ${{ vars.NIDO_API_BASE_URL }}
+          NIDO_API_BASE_URL: ${{ vars.NIDO_API_BASE_URL || 'https://nido-app-production-0bc52c40.up.railway.app/api/v1' }}
       - run: node tool/generate_sw.mjs
       - uses: actions/setup-node@v4
         with:
