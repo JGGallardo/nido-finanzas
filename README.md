@@ -4,11 +4,23 @@
 
 [Abrir la aplicación web](https://jggallardo.github.io/nido-finanzas/) · [Repositorio](https://github.com/JGGallardo/nido-finanzas) · [Publicaciones y controles](https://github.com/JGGallardo/nido-finanzas/actions)
 
-## Estado de esta primera entrega
+## Estado de la versión 0.2
 
 MVP local funcional con datos de demostración. Proyectos Android, iOS, web, Windows, macOS y Linux generados. La versión web es la plataforma compilada y verificada en esta etapa; las plataformas nativas requieren sus toolchains y pruebas en dispositivos antes de distribuir.
 
-El proyecto es independiente de cualquier otro producto: almacenamiento, backend, configuración y servicios propios. No implementa todavía autenticación, sincronización cloud, pagos comerciales, suscripciones ni despliegue en Railway.
+Esta versión incorpora registro de cuenta familiar, login, varios integrantes por familia, invitaciones y permisos. El backend Node/Express implementa sesiones y datos financieros compartidos sobre PostgreSQL propio. La vista local permite probar el flujo completo sin provisionar servicios externos. La activación pública de estos servicios está pendiente de aprobación; el enlace de Pages continúa mostrando la entrega anterior hasta activar el backend y publicar esta versión.
+
+El proyecto es independiente de cualquier otro producto: almacenamiento, backend, configuración y servicios propios. La demo conserva SQLite local y funcionamiento offline. Las cuentas familiares usan la API y requieren conexión; la sincronización offline de datos familiares sigue pendiente. No hay pagos comerciales ni suscripciones.
+
+## Cuentas familiares
+
+- Crear una familia genera un usuario administrador y categorías iniciales; las cuentas, movimientos y saldos comienzan vacíos.
+- Cada integrante usa su propio email y contraseña. Un usuario puede participar en varias familias y elegir con cuál trabajar.
+- El administrador crea invitaciones dirigidas a un email, con permiso de edición o solo lectura. El enlace se comparte manualmente, vence a los 7 días y se usa una vez.
+- El administrador cambia permisos, quita integrantes, revoca invitaciones y modifica el nombre de la familia. El administrador conserva su acceso.
+- Cuentas, movimientos, presupuestos, pagos, cuotas, deudas y metas se comparten entre integrantes y se validan por familia en el servidor. La demo conserva sus datos separados.
+
+Detalles de arquitectura, API, seguridad, validación y activación: [cuentas familiares](docs/family-accounts.md).
 
 ## Funcionalidades
 
@@ -50,7 +62,7 @@ Para dispositivos nativos, seleccionar el destino correspondiente en `flutter de
 
 En Windows, instalar el SDK de Flutter en una ruta sin espacios: el ejecutor de native assets de esta versión presenta problemas con rutas con espacios al ejecutar tests. La carpeta del proyecto puede tener espacios. No agregar el SDK al repositorio.
 
-Los datos demo se crean una sola vez, al abrir un hogar nuevo; cerrar y abrir la app no duplica registros. El MVP usa un hogar local y no requiere Internet para operaciones financieras. No ingresar secretos en la app. Esta versión no tiene backup/exportación todavía.
+Los datos demo se crean una sola vez al entrar en la demo; cerrar y abrir no duplica registros. La demo funciona localmente. Las familias creadas con usuario requieren conexión con el servidor para consultar o modificar sus datos compartidos. La aplicación todavía no incluye backup/exportación desde la interfaz.
 
 ## Variables de entorno
 
@@ -60,7 +72,7 @@ Los datos demo se crean una sola vez, al abrir un hogar nuevo; cerrar y abrir la
 flutter run --dart-define=API_BASE_URL=http://localhost:3000/api/v1 --dart-define=SYNC_ENABLED=false
 ```
 
-Las variables del frontend quedan visibles en el build; jamás incluir claves privadas o contraseñas. `SYNC_ENABLED` y `API_BASE_URL` son preparación; actualmente no hay sincronizador activo incluso si se cambia la bandera.
+Las variables del frontend quedan visibles en el build; jamás incluir claves privadas o contraseñas. `API_BASE_URL` configura la API de familias; si se omite, la web usa su propio origen y el cliente nativo usa localhost para desarrollo. `SYNC_ENABLED` sigue reservado para el futuro sincronizador SQLite ↔ PostgreSQL.
 
 Para el servicio independiente:
 
@@ -73,7 +85,7 @@ npm test
 npm start
 ```
 
-`GET /health` responde con el estado del proceso sin consultar ni modificar una base de datos. El endpoint `/api/v1/households/:householdId/sync` devuelve 501 hasta implementar autenticación y autorización. El pool PostgreSQL está preparado pero no se utiliza en la API del MVP. La migración `backend/migrations/001_initial.sql` es una base de diseño, pendiente de ejecutar y validar en PostgreSQL propio. No usa credenciales de otros servicios.
+`npm start` aplica las migraciones en PostgreSQL propio antes de abrir el servidor. La API implementa sesiones, miembros, invitaciones y operaciones financieras compartidas. `/health` responde con el estado del proceso. Para probar sin servicios externos, compilar la web y ejecutar `npm run preview` desde `backend`, luego abrir `http://127.0.0.1:8082/nido-finanzas/`. Esta revisión local utiliza PGlite y no expone el servidor a la red. Ver [cuentas familiares](docs/family-accounts.md).
 
 ## Verificación
 
@@ -101,11 +113,11 @@ El workflow `.github/workflows/pages.yml` verifica formato, análisis, tests, bu
 
 Repositorio: [JGGallardo/nido-finanzas](https://github.com/JGGallardo/nido-finanzas). GitHub Pages está configurado con **Source → GitHub Actions**. El estado de cada publicación se puede consultar en [Actions](https://github.com/JGGallardo/nido-finanzas/actions).
 
-Los datos de cada visitante son locales al origen web: no se publican en GitHub y no se comparten entre dispositivos. La demo crea ejemplos locales y se puede editar. No es una API en producción.
+La demo de Pages conserva almacenamiento local. La versión con cuentas familiares debe activarse junto con un servidor HTTPS y PostgreSQL independiente. Web y API se sirven desde el mismo origen para proteger las sesiones con cookies HttpOnly. La variable GitHub `NIDO_API_BASE_URL` prepara la redirección desde Pages hacia ese servicio. No publicar esta versión para usuarios reales antes de configurar y comprobar el backend.
 
 ## Arquitectura y siguiente etapa
 
-Consultar [arquitectura](docs/architecture.md), [próximos pasos](docs/roadmap.md) y [origen de assets SQLite](docs/web-assets.md). La próxima etapa es autenticación y hogares reales, API REST con autorización por hogar, migraciones verificadas en PostgreSQL independiente y sincronización idempotente. Railway se configura después con servicios exclusivos para esta app.
+Consultar [cuentas familiares](docs/family-accounts.md), [arquitectura](docs/architecture.md), [próximos pasos](docs/roadmap.md) y [origen de assets SQLite](docs/web-assets.md). La próxima etapa es activar el backend independiente con PostgreSQL, verificar emails, recuperar contraseñas y desarrollar la sincronización offline familiar. Railway se configura después de autorizar el despliegue.
 
 Pendientes: backup/restauración, anulación transaccional de pagos y aportes, gestión completa de resumen de tarjeta, retiros/reasignación de metas, adjuntos, notificaciones, multimoneda, pruebas nativas y preparación de tiendas. Las deudas y cuotas futuras son compromisos planificados; no alteran automáticamente el saldo hasta registrar sus movimientos.
 

@@ -1,5 +1,13 @@
 # Verificación de la entrega
 
+## Actualización 0.2 · cuentas familiares
+
+29 tests Flutter y 14 tests backend aprobados localmente. El backend ejecuta SQL PostgreSQL mediante PGlite en la prueba local; CI incorpora una instancia PostgreSQL 17 para la misma suite. Análisis estático sin observaciones y build web correctos. Caché de la versión nueva: 42 archivos. Dependencias npm sin vulnerabilidades conocidas en esta comprobación.
+
+Se probó en navegador el alta de un administrador, la creación de una cuenta de prueba con ARS 1.500,50, la invitación y registro de otro integrante, el saldo compartido, el listado de los dos usuarios, la restauración de sesión tras recargar y el cierre de sesión. Se utilizaron únicamente datos ficticios. El registro queda disponible en la vista local de revisión. La activación de servicios cloud sigue pendiente; la publicación de Pages descrita a continuación corresponde al MVP anterior. Detalles en [cuentas familiares](family-accounts.md).
+
+## Entrega inicial publicada
+
 Fecha: 7 de octubre de 2026. Flutter 3.47.6 stable, Dart 3.13.5, Node.js 22.13.0. Build web de producción con base `/nido-finanzas/` y recursos Flutter incluidos localmente.
 
 | Verificación | Resultado |

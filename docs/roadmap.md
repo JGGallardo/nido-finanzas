@@ -2,11 +2,11 @@
 
 ## Autenticación y hogares
 
-Elegir un proveedor de identidad o implementar sesiones del backend con hashing robusto de contraseñas, refresh tokens revocables, rate limiting y verificación de correo. Guardar tokens en almacenamiento seguro nativo; definir cookies seguras y protección CSRF para web. Nunca enviar `DATABASE_URL` o secretos al cliente. Separar cuenta local de cuenta cloud, y ofrecer migración voluntaria de datos reales desde el hogar local. Incorporar selector de hogar, invitaciones y roles owner/editor/viewer con autorización en cada consulta REST.
+La versión 0.2 implementa sesiones revocables, contraseñas protegidas, límites de intentos, cookies web HttpOnly, almacenamiento seguro nativo, selector de familias, invitaciones y roles owner/editor/viewer. Ver [cuentas familiares](family-accounts.md). Falta activar el backend público, verificar correo, recuperar contraseñas, MFA, probar los dispositivos nativos y ofrecer una migración voluntaria de datos locales hacia una familia.
 
 ## API Express y PostgreSQL
 
-Convertir la migración preparada en una migración revisada con tests sobre una instancia nueva PostgreSQL. Añadir contratos REST/OpenAPI, validación de entradas, límites BIGINT seguros, índices por hogar/fecha, política de auditoría y transacciones para pagos, transferencias y sincronización. Implementar aislamiento de hogares en repositorios del servidor y considerar RLS como segunda capa. Añadir pruebas de autorización, idempotencia, concurrencia, conflictos y recuperación de fallos antes de activar sync.
+Las migraciones, validaciones de servidor, aislamiento por familia, transacciones e idempotencia de pagos están implementados. La suite local usa PGlite y CI configura PostgreSQL 17. Quedan auditoría de acciones, contratos OpenAPI, observabilidad, backups y sincronización offline con conflictos. Considerar RLS como segunda capa de aislamiento.
 
 ## Railway independiente
 
@@ -17,7 +17,7 @@ Crear un nuevo proyecto Railway con dos servicios exclusivos de Nido: API y Post
 - Implementar backup/exportación y restauración de datos locales antes de invitar a usuarios a registrar información importante.
 - Anular pagos/aportes con movimientos de reversión; retiros y reasignación de metas; conciliación de tarjetas, cierre, pago de resumen y comisiones.
 - Adjuntos de comprobantes, notificaciones locales, recurrentes opcionales automáticos y filtro por cuenta/categoría.
-- Selector multiusuario, sincronización y políticas de privacidad/retención.
+- Sincronización offline familiar y políticas de privacidad/retención.
 - Definir monedas adicionales y conversión; el MVP solo admite ARS y permite elegir símbolo o código monetario.
 - Revisar accesibilidad, tamaños de texto, lectores de pantalla y almacenamiento en Safari/Chrome móvil con dispositivos reales.
 - Firmar Android e iOS con credenciales fuera del repositorio, definir identificadores finales de paquete, preparar fichas, screenshots, política de privacidad y cumplir los requisitos vigentes de las tiendas.

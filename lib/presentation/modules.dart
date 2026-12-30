@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/providers.dart';
+import '../core/auth.dart';
 import '../data/repository.dart';
 import '../domain/finance.dart';
 import '../domain/models.dart';
@@ -385,7 +386,9 @@ class _ModulePageState extends ConsumerState<ModulePage> {
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
-                      onPressed: busy.contains(r['id'])
+                      onPressed:
+                          !ref.watch(authProvider).canEdit ||
+                              busy.contains(r['id'])
                           ? null
                           : () => amountAction(r, goal: true),
                       icon: const Icon(Icons.add, size: 17),
@@ -416,7 +419,9 @@ class _ModulePageState extends ConsumerState<ModulePage> {
                       ),
                       const SizedBox(height: 16),
                       OutlinedButton.icon(
-                        onPressed: busy.contains(r['id'])
+                        onPressed:
+                            !ref.watch(authProvider).canEdit ||
+                                busy.contains(r['id'])
                             ? null
                             : () => action(
                                 r['id'],
@@ -451,7 +456,8 @@ class _ModulePageState extends ConsumerState<ModulePage> {
                       const SizedBox(height: 16),
                       OutlinedButton.icon(
                         onPressed:
-                            r['paid_count'] >= r['count'] ||
+                            !ref.watch(authProvider).canEdit ||
+                                r['paid_count'] >= r['count'] ||
                                 busy.contains(r['id'])
                             ? null
                             : () => action(
@@ -493,7 +499,8 @@ class _ModulePageState extends ConsumerState<ModulePage> {
                       const SizedBox(height: 16),
                       OutlinedButton.icon(
                         onPressed:
-                            r['settled_cents'] >= r['amount_cents'] ||
+                            !ref.watch(authProvider).canEdit ||
+                                r['settled_cents'] >= r['amount_cents'] ||
                                 busy.contains(r['id'])
                             ? null
                             : () => amountAction(r, goal: false),
@@ -591,7 +598,7 @@ class _ModulePageState extends ConsumerState<ModulePage> {
   }
 }
 
-class RecordMenu extends StatelessWidget {
+class RecordMenu extends ConsumerWidget {
   const RecordMenu({
     super.key,
     required this.collection,
@@ -602,14 +609,17 @@ class RecordMenu extends StatelessWidget {
   final String collection, id;
   final VoidCallback onEdit, onDelete;
   @override
-  Widget build(BuildContext context) => PopupMenuButton<String>(
-    tooltip: 'Opciones del registro',
-    onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
-    itemBuilder: (_) => const [
-      PopupMenuItem(value: 'edit', child: Text('Editar')),
-      PopupMenuItem(value: 'delete', child: Text('Eliminar')),
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) =>
+      !ref.watch(authProvider).canEdit
+      ? const SizedBox.shrink()
+      : PopupMenuButton<String>(
+          tooltip: 'Opciones del registro',
+          onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'edit', child: Text('Editar')),
+            PopupMenuItem(value: 'delete', child: Text('Eliminar')),
+          ],
+        );
 }
 
 Map<String, dynamic> movementMap(Movement m) => {

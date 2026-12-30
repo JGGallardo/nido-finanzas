@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
+import '../core/auth.dart';
 import '../data/repository.dart';
 import '../domain/models.dart';
 import '../domain/finance.dart';
@@ -13,6 +14,7 @@ Future<void> openEditor(
   String section, [
   Map<String, dynamic>? record,
 ]) async {
+  if (!ref.read(authProvider).canEdit) return;
   final s = ref.read(snapshotProvider).asData?.value;
   if (s == null) return;
   await showDialog<void>(

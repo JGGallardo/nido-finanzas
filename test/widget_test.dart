@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:nido_finanzas/core/providers.dart';
+import 'package:nido_finanzas/core/auth.dart';
 import 'package:nido_finanzas/data/database.dart' show AppDatabase;
 import 'package:nido_finanzas/data/repository.dart';
 import 'package:nido_finanzas/main.dart';
@@ -29,6 +30,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            authProvider.overrideWith(DemoAuthController.new),
             preferencesProvider.overrideWithValue(prefs),
             repositoryProvider.overrideWithValue(repo),
             snapshotProvider.overrideWith((ref) async => data),
@@ -50,6 +52,7 @@ void main() {
         'goals',
         'reports',
         'settings',
+        'family',
       ]) {
         router.go('/$section');
         await tester.pumpAndSettle();
@@ -69,4 +72,9 @@ void main() {
       await db.close();
     });
   }
+}
+
+class DemoAuthController extends AuthController {
+  @override
+  AuthState build() => const AuthState.demo();
 }

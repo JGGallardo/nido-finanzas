@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/providers.dart';
@@ -121,6 +122,7 @@ class EmptyState extends StatelessWidget {
 }
 
 String friendlyError(Object e) {
+  if (e is ApiException) return e.message;
   if (e is ArgumentError) {
     return e.message?.toString() ?? 'Revisá los datos ingresados.';
   }

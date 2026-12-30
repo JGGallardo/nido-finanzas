@@ -1,21 +1,26 @@
 {
   "name": "nido-finanzas-api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Independent REST foundation for Nido Finanzas; no live financial endpoints yet.",
+  "description": "Independent family accounts, sessions and shared household finances for Nido Finanzas.",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
+    "preview": "node dev-preview.js",
+    "migrate": "node --env-file-if-exists=.env src/migrate.js",
     "test": "node --test",
-    "check": "node --check src/app.js && node --check src/server.js && node --check src/database.js"
+    "check": "node --check src/app.js && node --check src/server.js && node --check src/database.js && node --check src/security.js && node --check src/families.js && node --check src/finance.js && node --check src/migrate.js && node --check dev-preview.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "helmet": "^8.3.0",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
   }
 }

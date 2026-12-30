@@ -11,6 +11,7 @@ coverage/
 *.db*
 node_modules/
 backend/dist/
+backend/.preview-data/
 android/local.properties
 android/key.properties
 *.jks

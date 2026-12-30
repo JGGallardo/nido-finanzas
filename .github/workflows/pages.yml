@@ -12,6 +12,19 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: nido_test
+          POSTGRES_PASSWORD: nido_test_only
+          POSTGRES_DB: nido_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U nido_test -d nido_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -24,7 +37,9 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test --coverage
-      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/" --no-web-resources-cdn
+      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/" --no-web-resources-cdn --dart-define="API_BASE_URL=$NIDO_API_BASE_URL" --dart-define=REDIRECT_TO_SERVER=true
+        env:
+          NIDO_API_BASE_URL: ${{ vars.NIDO_API_BASE_URL }}
       - run: node tool/generate_sw.mjs
       - uses: actions/setup-node@v4
         with:
@@ -33,6 +48,8 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci && npm run check && npm test
         working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql://nido_test:nido_test_only@localhost:5432/nido_test
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

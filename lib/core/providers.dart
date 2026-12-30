@@ -1,22 +1,37 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/database.dart';
 import '../data/repository.dart';
 import '../domain/models.dart';
+import '../data/remote_repository.dart';
+import 'auth.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
   ref.onDispose(db.close);
   return db;
 });
-final repositoryProvider = Provider<FinanceRepository>(
-  (ref) => LocalFinanceRepository(ref.watch(databaseProvider)),
-);
+final repositoryProvider = Provider<FinanceRepository>((ref) {
+  final session = ref.watch(authProvider);
+  if (session.demo) return LocalFinanceRepository(ref.watch(databaseProvider));
+  if (session.active == null) {
+    throw StateError('Elegí una familia para continuar.');
+  }
+  return RemoteFinanceRepository(
+    ref.watch(apiClientProvider),
+    session.active!.id,
+  );
+});
 final snapshotProvider = FutureProvider<FinanceSnapshot>((ref) async {
   final repository = ref.watch(repositoryProvider);
   if (repository is LocalFinanceRepository) {
     await repository.initialize();
+  }
+  if (repository is RemoteFinanceRepository) {
+    final timer = Timer(const Duration(seconds: 30), ref.invalidateSelf);
+    ref.onDispose(timer.cancel);
   }
   return repository.load();
 });
