@@ -49,7 +49,7 @@ En Windows, los plugins Flutter requieren enlaces de directorio. Si el SDK no pu
 
 Configurar un PostgreSQL nuevo, exclusivo para Nido. Copiar `backend/.env.example` a `.env`, configurar `DATABASE_URL` y `APP_ORIGIN`, y ejecutar `npm start`. El servidor aplica `001_initial.sql` y `002_family_auth.sql` una sola vez, con transacción y bloqueo de migraciones. `/health` queda disponible después de esa inicialización.
 
-`Dockerfile` prepara Flutter web y Node 22 en una imagen, sirve la web bajo `/nido-finanzas/` y la API bajo `/api/v1`. `railway.json` prepara build, healthcheck y reinicios. No se ha construido la imagen Docker localmente: Docker no está instalado en este entorno. No se provisionó ni desplegó ningún recurso Railway.
+`Dockerfile` prepara Flutter web y Node 22 en una imagen, sirve la web bajo `/nido-finanzas/` y la API bajo `/api/v1`. El SDK se descarga desde el archivo oficial y se comprueba su SHA-256. Railway detecta `Dockerfile`; healthcheck `/health`, puerto 8080 y política de reinicios se configuran directamente en el servicio. El formato anterior `railway.json` se retiró porque Railway ya no permite activarlo en servicios nuevos. Docker no está instalado en el entorno local; la imagen se valida mediante el despliegue autorizado en Railway.
 
 Para activar la versión pública se necesita autorizar un proyecto Railway nuevo para Nido, un PostgreSQL propio y el servicio Node/web. Luego configurar `DATABASE_URL` por referencia privada, `APP_ORIGIN` HTTPS, comprobar registro con dos sesiones, configurar `NIDO_API_BASE_URL` en GitHub y publicar la rama. El acceso de Pages dirigirá al servicio web con cookies del mismo origen. Los demás proyectos y servicios no participan en este despliegue.
 

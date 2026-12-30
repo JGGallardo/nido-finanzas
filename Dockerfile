@@ -1,7 +1,10 @@
 FROM debian:bookworm-slim AS web-build
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils libglu1-mesa nodejs && rm -rf /var/lib/apt/lists/*
 ARG FLUTTER_VERSION=3.47.6
-RUN curl -fsSL "https://storage.googleapis.com/flutter_infra_release/flutter/${FLUTTER_VERSION}/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" | tar -xJ -C /opt
+ARG FLUTTER_ARCHIVE_SHA256=f1631b9c2c8b3529323db412b0d1beacf4a748f8783b0d7cf599a8fd5f461675
+RUN curl --retry 3 -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" -o /tmp/flutter.tar.xz \
+    && printf '%s  %s\n' "${FLUTTER_ARCHIVE_SHA256}" /tmp/flutter.tar.xz | sha256sum -c - \
+    && tar -xJf /tmp/flutter.tar.xz -C /opt && rm /tmp/flutter.tar.xz
 ENV PATH="/opt/flutter/bin:${PATH}"
 RUN git config --system --add safe.directory /opt/flutter && flutter --disable-analytics && flutter config --enable-web
 WORKDIR /src
