@@ -11,17 +11,19 @@ flowchart TD
   Local --> SQLite[Drift + SQLite / SQLite WASM]
   SQLite --> Queue[Outbox durable · cambios y tombstones]
   Queue -. etapa futura .-> REST[SyncTransport · API REST autenticada]
-  REST -. etapa futura .-> Express[Backend Node.js + Express independiente]
-  Express -. etapa futura .-> PG[PostgreSQL independiente]
+  Contract --> Remote[RemoteFinanceRepository · familias conectadas]
+  Remote --> Express[Backend Node.js + Express independiente]
+  REST -. etapa futura .-> Express
+  Express --> PG[PostgreSQL independiente · Railway]
 ```
 
 - `lib/presentation`: páginas, formularios, componentes, tema y gráficos.
 - `lib/core`: providers de estado, mes seleccionado y preferencias persistentes.
 - `lib/domain`: modelos, interfaz de repositorio y reglas financieras sin dependencia de Flutter.
 - `lib/data`: esquema SQL declarativo, código Drift generado, repositorio y datos de demostración.
-- `lib/services`: configuración pública de la futura API, sin secretos.
+- `lib/services`: cliente REST autenticado y configuración pública de la API, sin secretos.
 - `lib/sync`: contrato de transporte, revisiones y cursor. No realiza llamadas de red.
-- `backend`: servicio Express independiente, pool PostgreSQL preparado y migración inicial de referencia.
+- `backend`: servicio Express independiente con sesiones, familias, invitaciones, datos financieros, pool PostgreSQL y migraciones versionadas.
 
 La presentación consume modelos de dominio. El repositorio puede reemplazarse en tests o en una etapa futura sin incorporar credenciales ni reglas del servidor a la UI.
 
@@ -66,4 +68,4 @@ El outbox actual captura cambios de usuario, no los registros demo iniciales. El
 6. Descargar cambios con cursor de servidor y aplicar entidades y tombstones en una transacción SQLite. No volver a emitir al outbox lo recibido.
 7. Reintentar con backoff, soportar trabajo offline prolongado y probar transferencias, cuotas y aportes concurrentes entre usuarios.
 
-No hay implementación activa de push/pull, autenticación ni resolución de conflictos. El endpoint de sincronización devuelve 501 para impedir usar un servicio incompleto como API financiera.
+La versión 0.2 agrega autenticación, membresías e invitaciones y un repositorio remoto con transacciones PostgreSQL por familia. La demo conserva el repositorio local. No hay aún push/pull SQLite ↔ PostgreSQL ni resolución de conflictos offline. La API comparte datos online mediante snapshots de lectura y comandos de escritura idempotentes; ver [cuentas familiares](family-accounts.md).

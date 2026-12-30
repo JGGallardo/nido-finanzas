@@ -7,9 +7,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/providers.dart';
 import 'presentation/shell.dart';
 import 'presentation/theme.dart';
+import 'presentation/auth_pages.dart';
+import 'services/api_config.dart';
+import 'services/transport.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final apiOrigin = Uri.parse(ApiConfig.resolvedBaseUrl).origin;
+  if (browserOrigin != null &&
+      browserOrigin != apiOrigin &&
+      !['localhost', '127.0.0.1'].contains(Uri.parse(browserOrigin!).host) &&
+      ApiConfig.redirectToServer) {
+    openWebApp(
+      Uri.parse(
+        '$apiOrigin/nido-finanzas/${browserFragment.isEmpty ? '#/login' : browserFragment}',
+      ),
+    );
+    return;
+  }
   await initializeDateFormatting('es_AR');
   final preferences = await SharedPreferences.getInstance();
   runApp(
@@ -22,11 +37,30 @@ Future<void> main() async {
 
 final router = GoRouter(
   routes: [
-    GoRoute(path: '/', redirect: (_, _) => '/dashboard'),
+    GoRoute(path: '/', redirect: (_, _) => '/login'),
+    GoRoute(
+      path: '/login',
+      builder: (_, state) =>
+          AuthPage(token: state.uri.queryParameters['token']),
+    ),
+    GoRoute(
+      path: '/register',
+      builder: (_, _) => const AuthPage(mode: 'register'),
+    ),
+    GoRoute(
+      path: '/join',
+      builder: (_, state) =>
+          AuthPage(mode: 'join', token: state.uri.queryParameters['token']),
+    ),
+    GoRoute(
+      path: '/families',
+      builder: (_, _) => const AuthBoundary(child: FamilyChooserPage()),
+    ),
     for (final item in destinations)
       GoRoute(
         path: item.path,
-        builder: (context, state) => AppShell(section: item.key),
+        builder: (context, state) =>
+            AuthBoundary(child: AppShell(section: item.key)),
       ),
   ],
 );

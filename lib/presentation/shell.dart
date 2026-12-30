@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../core/providers.dart';
+import '../core/auth.dart';
+import 'family_page.dart';
 import 'dashboard.dart';
 import 'modules.dart';
 import 'forms.dart';
@@ -28,6 +30,7 @@ const destinations = [
   Destination('goals', 'Metas de ahorro', Icons.savings_outlined),
   Destination('reports', 'Reportes', Icons.bar_chart_rounded),
   Destination('categories', 'Categorías', Icons.category_outlined),
+  Destination('family', 'Mi familia', Icons.groups_outlined),
   Destination('settings', 'Configuración', Icons.tune_rounded),
 ];
 
@@ -100,15 +103,24 @@ class AppShell extends ConsumerWidget {
                           child: Row(
                             children: [
                               Icon(
-                                Icons.wifi_off_rounded,
+                                ref.watch(authProvider).demo
+                                    ? Icons.wifi_off_rounded
+                                    : Icons.cloud_done_outlined,
                                 size: 14,
                                 color: Theme.of(context).colorScheme.primary,
                               ),
-                              const SizedBox(width: 6),
-                              const Text(
-                                'Local',
-                                style: TextStyle(fontSize: 12),
-                              ),
+                              if (MediaQuery.sizeOf(context).width >= 480) ...[
+                                const SizedBox(width: 6),
+                                Text(
+                                  ref.watch(authProvider).demo
+                                      ? 'Demo local'
+                                      : ref.watch(authProvider).active?.role ==
+                                            'viewer'
+                                      ? 'Solo lectura'
+                                      : 'En familia',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -123,23 +135,14 @@ class AppShell extends ConsumerWidget {
                                 : Icons.dark_mode_outlined,
                           ),
                         ),
-                        const CircleAvatar(
-                          radius: 18,
-                          backgroundColor: Color(0xFFE6EBDD),
-                          child: Text(
-                            'MH',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: green,
-                            ),
-                          ),
-                        ),
+                        const SessionMenu(),
                       ],
                     ),
                   ),
                   Expanded(
                     child: snapshot.when(
+                      skipLoadingOnReload: false,
+                      skipLoadingOnRefresh: false,
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
                       error: (e, st) => Center(
@@ -150,9 +153,9 @@ class AppShell extends ConsumerWidget {
                             children: [
                               const Icon(Icons.cloud_off_outlined, size: 48),
                               const SizedBox(height: 12),
-                              const Text('No pudimos abrir los datos locales.'),
-                              const Text(
-                                'Verificá que el navegador permita almacenamiento y recargá.',
+                              const Text('No pudimos abrir la información.'),
+                              Text(
+                                friendlyError(e),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 12),
@@ -186,11 +189,15 @@ class AppShell extends ConsumerWidget {
                                       Reports(s: s)
                                     else if (section == 'settings')
                                       const SettingsPage()
+                                    else if (section == 'family')
+                                      const FamilyPage()
                                     else
                                       ModulePage(section: section, s: s),
                                     const SizedBox(height: 28),
                                     Text(
-                                      'Tus datos se guardan en este dispositivo. Hogar de demostración.',
+                                      ref.watch(authProvider).demo
+                                          ? 'Demo independiente. Estos datos se guardan únicamente en este dispositivo.'
+                                          : 'Los datos pertenecen a ${ref.watch(authProvider).active?.name ?? 'tu familia'}. Los integrantes comparten la misma información.',
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: Theme.of(
@@ -275,11 +282,11 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-class NavigationMenu extends StatelessWidget {
+class NavigationMenu extends ConsumerWidget {
   const NavigationMenu({super.key, required this.section});
   final String section;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context, WidgetRef ref) => Container(
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
       border: Border(right: BorderSide(color: Theme.of(context).dividerColor)),
@@ -317,19 +324,24 @@ class NavigationMenu extends StatelessWidget {
               color: Theme.of(context).scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                SoftIcon(Icons.home_outlined, size: 34),
-                SizedBox(width: 10),
+                const SoftIcon(Icons.home_outlined, size: 34),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Mi hogar',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        ref.watch(authProvider).demo
+                            ? 'Hogar de ejemplo'
+                            : ref.watch(authProvider).active?.name ??
+                                  'Mi familia',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      Text(
+                      const Text(
                         'Un espacio para tu familia',
                         style: TextStyle(fontSize: 10),
                       ),
@@ -437,10 +449,13 @@ class PageHeading extends ConsumerWidget {
       'reports': 'Entendé tus hábitos y mirá cómo avanzás.',
       'categories': 'Un orden que se adapta a tu hogar.',
       'settings': 'Hacé que Nido se sienta tuyo.',
+      'family': 'Un espacio compartido, cada persona con su usuario.',
     };
     return LayoutBuilder(
       builder: (context, c) {
-        final button = ['reports', 'settings'].contains(section)
+        final button =
+            ['reports', 'settings', 'family'].contains(section) ||
+                !ref.watch(authProvider).canEdit
             ? null
             : FilledButton.icon(
                 onPressed: () => openEditor(
@@ -570,11 +585,13 @@ class SettingsPage extends ConsumerWidget {
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Nido funciona con almacenamiento local. Esta versión comienza con un hogar y datos de demostración que podés editar o eliminar. Los cambios permanecen en este navegador o dispositivo. No hay cuenta online ni sincronización todavía. Al borrar los datos del navegador se pierde la información local.',
+        Text(
+          ref.watch(authProvider).demo
+              ? 'Estás en la demo. Sus datos se guardan solo en este navegador o dispositivo y no se envían a ninguna familia. Al borrar el almacenamiento del navegador se pierde esta demo.'
+              : 'La información se guarda en la cuenta de tu familia y se comparte con sus integrantes. Para consultar o guardar cambios necesitás conexión. Desde Mi familia, el administrador puede invitar personas y gestionar sus permisos.',
         ),
         const SizedBox(height: 16),
-        const Text('Nido Finanzas · MVP 0.1.0', style: TextStyle(fontSize: 12)),
+        const Text('Nido Finanzas · 0.2.0', style: TextStyle(fontSize: 12)),
       ],
     ),
   );

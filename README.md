@@ -2,13 +2,25 @@
 
 **Más calma. Más futuro.** Aplicación multiplataforma para organizar las finanzas del hogar, construida con Flutter y arquitectura local-first.
 
-[Abrir la aplicación web](https://jggallardo.github.io/nido-finanzas/) · [Repositorio](https://github.com/JGGallardo/nido-finanzas) · [Publicaciones y controles](https://github.com/JGGallardo/nido-finanzas/actions)
+[Abrir Nido Finanzas](https://nido-app-production-0bc52c40.up.railway.app/nido-finanzas/) · [Acceso desde Pages](https://jggallardo.github.io/nido-finanzas/) · [Repositorio](https://github.com/JGGallardo/nido-finanzas) · [Publicaciones y controles](https://github.com/JGGallardo/nido-finanzas/actions)
 
-## Estado de esta primera entrega
+## Estado de la versión 0.2
 
 MVP local funcional con datos de demostración. Proyectos Android, iOS, web, Windows, macOS y Linux generados. La versión web es la plataforma compilada y verificada en esta etapa; las plataformas nativas requieren sus toolchains y pruebas en dispositivos antes de distribuir.
 
-El proyecto es independiente de cualquier otro producto: almacenamiento, backend, configuración y servicios propios. No implementa todavía autenticación, sincronización cloud, pagos comerciales, suscripciones ni despliegue en Railway.
+Esta versión está desplegada en Railway: registro de cuenta familiar, login, varios integrantes por familia, invitaciones y permisos. El backend Node/Express guarda sesiones y datos financieros compartidos en un PostgreSQL exclusivo de Nido, con volumen persistente y conexión privada. La web y la API comparten el mismo origen HTTPS. La vista local también permite revisar el flujo sin servicios externos.
+
+El proyecto es independiente de cualquier otro producto: almacenamiento, backend, configuración y servicios propios. La demo conserva SQLite local y funcionamiento offline. Las cuentas familiares usan la API y requieren conexión; la sincronización offline de datos familiares sigue pendiente. No hay pagos comerciales ni suscripciones.
+
+## Cuentas familiares
+
+- Crear una familia genera un usuario administrador y categorías iniciales; las cuentas, movimientos y saldos comienzan vacíos.
+- Cada integrante usa su propio email y contraseña. Un usuario puede participar en varias familias y elegir con cuál trabajar.
+- El administrador crea invitaciones dirigidas a un email, con permiso de edición o solo lectura. El enlace se comparte manualmente, vence a los 7 días y se usa una vez.
+- El administrador cambia permisos, quita integrantes, revoca invitaciones y modifica el nombre de la familia. El administrador conserva su acceso.
+- Cuentas, movimientos, presupuestos, pagos, cuotas, deudas y metas se comparten entre integrantes y se validan por familia en el servidor. La demo conserva sus datos separados.
+
+Detalles de arquitectura, API, seguridad, validación y activación: [cuentas familiares](docs/family-accounts.md).
 
 ## Funcionalidades
 
@@ -50,7 +62,7 @@ Para dispositivos nativos, seleccionar el destino correspondiente en `flutter de
 
 En Windows, instalar el SDK de Flutter en una ruta sin espacios: el ejecutor de native assets de esta versión presenta problemas con rutas con espacios al ejecutar tests. La carpeta del proyecto puede tener espacios. No agregar el SDK al repositorio.
 
-Los datos demo se crean una sola vez, al abrir un hogar nuevo; cerrar y abrir la app no duplica registros. El MVP usa un hogar local y no requiere Internet para operaciones financieras. No ingresar secretos en la app. Esta versión no tiene backup/exportación todavía.
+Los datos demo se crean una sola vez al entrar en la demo; cerrar y abrir no duplica registros. La demo funciona localmente. Las familias creadas con usuario requieren conexión con el servidor para consultar o modificar sus datos compartidos. La aplicación todavía no incluye backup/exportación desde la interfaz.
 
 ## Variables de entorno
 
@@ -60,7 +72,7 @@ Los datos demo se crean una sola vez, al abrir un hogar nuevo; cerrar y abrir la
 flutter run --dart-define=API_BASE_URL=http://localhost:3000/api/v1 --dart-define=SYNC_ENABLED=false
 ```
 
-Las variables del frontend quedan visibles en el build; jamás incluir claves privadas o contraseñas. `SYNC_ENABLED` y `API_BASE_URL` son preparación; actualmente no hay sincronizador activo incluso si se cambia la bandera.
+Las variables del frontend quedan visibles en el build; jamás incluir claves privadas o contraseñas. `API_BASE_URL` configura la API de familias; si se omite, la web usa su propio origen y el cliente nativo usa localhost para desarrollo. `SYNC_ENABLED` sigue reservado para el futuro sincronizador SQLite ↔ PostgreSQL.
 
 Para el servicio independiente:
 
@@ -73,7 +85,7 @@ npm test
 npm start
 ```
 
-`GET /health` responde con el estado del proceso sin consultar ni modificar una base de datos. El endpoint `/api/v1/households/:householdId/sync` devuelve 501 hasta implementar autenticación y autorización. El pool PostgreSQL está preparado pero no se utiliza en la API del MVP. La migración `backend/migrations/001_initial.sql` es una base de diseño, pendiente de ejecutar y validar en PostgreSQL propio. No usa credenciales de otros servicios.
+`npm start` aplica las migraciones en PostgreSQL propio antes de abrir el servidor. La API implementa sesiones, miembros, invitaciones y operaciones financieras compartidas. `/health` responde con el estado del proceso. Para probar sin servicios externos, compilar la web y ejecutar `npm run preview` desde `backend`, luego abrir `http://127.0.0.1:8082/nido-finanzas/`. Esta revisión local utiliza PGlite y no expone el servidor a la red. Ver [cuentas familiares](docs/family-accounts.md).
 
 ## Verificación
 
@@ -85,7 +97,7 @@ flutter build web --release --base-href /nido-finanzas/ --no-web-resources-cdn
 node tool/generate_sw.mjs
 ```
 
-Los tests cubren centavos y redondeo, transferencias, signo de saldos, ventanas mensuales, subcategorías, cuotas, recurrencias, restricciones entre hogares, rollback, outbox, pagos parciales, aportes, persistencia SQLite y todos los módulos a 390, 900 y 1440 px. El backend verifica salud, respuesta explícita de sync no implementado y endpoints inexistentes.
+Los 29 tests Flutter cubren importes, transferencias, persistencia, pagos, acceso y todos los módulos a 390, 900 y 1440 px. Los 14 tests backend comprueban sesiones, invitaciones, permisos, aislamiento entre familias y transacciones idempotentes; CI los ejecuta con PostgreSQL 17. El despliegue real también se comprobó con dos usuarios ficticios y una invitación de solo lectura.
 
 Para probar el build exacto publicado en Pages:
 
@@ -101,11 +113,11 @@ El workflow `.github/workflows/pages.yml` verifica formato, análisis, tests, bu
 
 Repositorio: [JGGallardo/nido-finanzas](https://github.com/JGGallardo/nido-finanzas). GitHub Pages está configurado con **Source → GitHub Actions**. El estado de cada publicación se puede consultar en [Actions](https://github.com/JGGallardo/nido-finanzas/actions).
 
-Los datos de cada visitante son locales al origen web: no se publican en GitHub y no se comparten entre dispositivos. La demo crea ejemplos locales y se puede editar. No es una API en producción.
+Pages redirige al servicio Railway para mantener web y API en el mismo origen y utilizar cookies HttpOnly. El workflow incluye la URL pública de Nido como valor predeterminado; la variable opcional `NIDO_API_BASE_URL` permite cambiarla. No contiene secretos. Los datos demo guardados anteriormente en el origen de Pages no se importan automáticamente a las familias del servidor.
 
 ## Arquitectura y siguiente etapa
 
-Consultar [arquitectura](docs/architecture.md), [próximos pasos](docs/roadmap.md) y [origen de assets SQLite](docs/web-assets.md). La próxima etapa es autenticación y hogares reales, API REST con autorización por hogar, migraciones verificadas en PostgreSQL independiente y sincronización idempotente. Railway se configura después con servicios exclusivos para esta app.
+Consultar [cuentas familiares y despliegue](docs/family-accounts.md), [arquitectura](docs/architecture.md), [próximos pasos](docs/roadmap.md) y [origen de assets SQLite](docs/web-assets.md). Las próximas etapas incluyen backups con restauración comprobada, verificación de emails, recuperación de contraseñas y sincronización offline familiar.
 
 Pendientes: backup/restauración, anulación transaccional de pagos y aportes, gestión completa de resumen de tarjeta, retiros/reasignación de metas, adjuntos, notificaciones, multimoneda, pruebas nativas y preparación de tiendas. Las deudas y cuotas futuras son compromisos planificados; no alteran automáticamente el saldo hasta registrar sus movimientos.
 

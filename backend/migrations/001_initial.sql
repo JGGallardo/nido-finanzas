@@ -1,4 +1,4 @@
--- Draft independent PostgreSQL schema. Apply only to a new Nido database after authentication is implemented.
+-- Independent Nido PostgreSQL schema. Applied once by the migration runner in a dedicated database.
 BEGIN;
 CREATE TABLE users (
  id UUID NOT NULL PRIMARY KEY, display_name TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL, deleted_at TIMESTAMPTZ, revision INTEGER NOT NULL DEFAULT 1
