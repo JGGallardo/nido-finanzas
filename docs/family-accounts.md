@@ -20,7 +20,7 @@ Las escrituras se serializan por familia dentro de transacciones PostgreSQL. Los
 
 En web, sesión opaca en cookie `HttpOnly`, `Secure` en producción, `SameSite=Strict`, con prefijo `__Host-` y sin dominio compartido. Los tokens de sesión no se guardan en localStorage, sessionStorage ni SharedPreferences. En nativo se utiliza `flutter_secure_storage`; faltan pruebas con los toolchains y dispositivos de cada plataforma.
 
-La aplicación web y la API están publicadas en el mismo origen HTTPS. GitHub Pages redirige hacia ese origen mediante `API_BASE_URL` y `REDIRECT_TO_SERVER`, evitando cookies de terceros. El workflow usa la URL pública actual como valor predeterminado; la variable opcional del repositorio `NIDO_API_BASE_URL` permite reemplazarla.
+La aplicación web y la API están publicadas en el mismo origen HTTPS. GitHub Pages publica una entrada liviana que redirige directamente hacia ese origen, conserva la ruta del fragmento y ofrece un enlace visible como alternativa. Así también actualiza navegadores que conservan la demo Flutter en caché y evita cookies de terceros. El workflow usa la URL pública actual como valor predeterminado; la variable opcional del repositorio `NIDO_API_BASE_URL` permite reemplazarla. `API_BASE_URL` y `REDIRECT_TO_SERVER` mantienen disponible la redirección para otros builds web.
 
 Las contraseñas tienen de 12 a 128 caracteres y se almacenan con scrypt (N=65536, r=8, p=2), sal aleatoria por usuario y comparación de tiempo constante mediante Node crypto. Los tokens de sesión e invitación son aleatorios y solo se conservan sus huellas en PostgreSQL. Se limita la concurrencia del cálculo de contraseñas y los intentos de acceso. Las sesiones vencen a los 7 días o tras 12 horas de inactividad y se revocan al cerrar sesión.
 

@@ -41,6 +41,9 @@ jobs:
         env:
           NIDO_API_BASE_URL: ${{ vars.NIDO_API_BASE_URL || 'https://nido-app-production-0bc52c40.up.railway.app/api/v1' }}
       - run: node tool/generate_sw.mjs
+      - run: node tool/prepare_pages_redirect.mjs
+        env:
+          NIDO_API_BASE_URL: ${{ vars.NIDO_API_BASE_URL || 'https://nido-app-production-0bc52c40.up.railway.app/api/v1' }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -53,7 +56,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
-          path: build/web
+          path: build/pages
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: verify
