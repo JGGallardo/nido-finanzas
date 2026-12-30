@@ -2,7 +2,7 @@
 
 ## Autenticación y hogares
 
-La versión 0.2 implementa sesiones revocables, contraseñas protegidas, límites de intentos, cookies web HttpOnly, almacenamiento seguro nativo, selector de familias, invitaciones y roles owner/editor/viewer. Ver [cuentas familiares](family-accounts.md). Falta activar el backend público, verificar correo, recuperar contraseñas, MFA, probar los dispositivos nativos y ofrecer una migración voluntaria de datos locales hacia una familia.
+La versión 0.2 publicada implementa sesiones revocables, contraseñas protegidas, límites de intentos, cookies web HttpOnly, almacenamiento seguro nativo, selector de familias, invitaciones y roles owner/editor/viewer. Ver [cuentas familiares](family-accounts.md). Falta verificar correo, recuperar contraseñas, MFA, probar los dispositivos nativos y ofrecer una migración voluntaria de datos locales hacia una familia.
 
 ## API Express y PostgreSQL
 
@@ -10,7 +10,7 @@ Las migraciones, validaciones de servidor, aislamiento por familia, transaccione
 
 ## Railway independiente
 
-Crear un nuevo proyecto Railway con dos servicios exclusivos de Nido: API y PostgreSQL. Utilizar credenciales, volumen, variables, dominio y backups propios. Configurar `DATABASE_URL` mediante la referencia de ese PostgreSQL, CORS con el dominio elegido, healthcheck `/health`, HTTPS, límites de conexiones y migraciones durante el despliegue. Confirmar backups, restauración y observabilidad antes de recibir datos reales. Esta etapa no configura ni despliega Railway.
+Proyecto nuevo `nido-finanzas` desplegado con servicios exclusivos `nido-app` y `Postgres`, volumen, credenciales, referencia privada `DATABASE_URL`, dominio HTTPS, CORS y healthcheck propios. Las migraciones se aplican al iniciar. Quedan backups, restauración y observabilidad operativa: el backup programado requiere workspace Pro y no se activó en el plan actual. No se modificaron recursos de otros productos.
 
 ## Producto y publicación comercial
 

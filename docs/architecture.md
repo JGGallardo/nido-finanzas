@@ -11,15 +11,17 @@ flowchart TD
   Local --> SQLite[Drift + SQLite / SQLite WASM]
   SQLite --> Queue[Outbox durable · cambios y tombstones]
   Queue -. etapa futura .-> REST[SyncTransport · API REST autenticada]
-  REST -. etapa futura .-> Express[Backend Node.js + Express independiente]
-  Express -. etapa futura .-> PG[PostgreSQL independiente]
+  Contract --> Remote[RemoteFinanceRepository · familias conectadas]
+  Remote --> Express[Backend Node.js + Express independiente]
+  REST -. etapa futura .-> Express
+  Express --> PG[PostgreSQL independiente · Railway]
 ```
 
 - `lib/presentation`: páginas, formularios, componentes, tema y gráficos.
 - `lib/core`: providers de estado, mes seleccionado y preferencias persistentes.
 - `lib/domain`: modelos, interfaz de repositorio y reglas financieras sin dependencia de Flutter.
 - `lib/data`: esquema SQL declarativo, código Drift generado, repositorio y datos de demostración.
-- `lib/services`: configuración pública de la futura API, sin secretos.
+- `lib/services`: cliente REST autenticado y configuración pública de la API, sin secretos.
 - `lib/sync`: contrato de transporte, revisiones y cursor. No realiza llamadas de red.
 - `backend`: servicio Express independiente con sesiones, familias, invitaciones, datos financieros, pool PostgreSQL y migraciones versionadas.
 

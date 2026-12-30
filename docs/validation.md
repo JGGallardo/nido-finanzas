@@ -4,7 +4,9 @@
 
 29 tests Flutter y 14 tests backend aprobados localmente. El backend ejecuta SQL PostgreSQL mediante PGlite en la prueba local; CI incorpora una instancia PostgreSQL 17 para la misma suite. Análisis estático sin observaciones y build web correctos. Caché de la versión nueva: 42 archivos. Dependencias npm sin vulnerabilidades conocidas en esta comprobación.
 
-Se probó en navegador el alta de un administrador, la creación de una cuenta de prueba con ARS 1.500,50, la invitación y registro de otro integrante, el saldo compartido, el listado de los dos usuarios, la restauración de sesión tras recargar y el cierre de sesión. Se utilizaron únicamente datos ficticios. El registro queda disponible en la vista local de revisión. La activación de servicios cloud sigue pendiente; la publicación de Pages descrita a continuación corresponde al MVP anterior. Detalles en [cuentas familiares](family-accounts.md).
+Se probó localmente en navegador el alta de un administrador, una cuenta con ARS 1.500,50, la invitación y registro de otro integrante, el saldo compartido, ambos usuarios y la restauración de sesión. Se utilizaron únicamente datos ficticios.
+
+La versión 0.2 está [publicada en Railway](https://nido-app-production-0bc52c40.up.railway.app/nido-finanzas/) con PostgreSQL propio y volumen persistente. Docker compiló correctamente; las migraciones y `/health` respondieron con éxito. La prueba HTTPS con dos usuarios ficticios comprobó cookies Secure/HttpOnly/SameSite, aislamiento entre dos familias, invitación de un solo uso, acceso de lectura al saldo de ARS 1,25, rechazo de escritura y cierre de sesión con revocación. El navegador público mostró el login, el panel, los dos integrantes y el registro. La [suite CI](https://github.com/JGGallardo/nido-finanzas/actions/runs/52652588339) terminó con éxito, incluidos los 14 tests sobre PostgreSQL 17. Detalles y límites en [cuentas familiares](family-accounts.md).
 
 ## Entrega inicial publicada
 
@@ -37,4 +39,4 @@ Aplicación publicada: [Nido Finanzas](https://jggallardo.github.io/nido-finanza
 
 La [primera ejecución de GitHub Actions](https://github.com/JGGallardo/nido-finanzas/actions/runs/37628880216) aprobó generación, formato, análisis, tests, compilación web, caché offline y verificación del backend. Los trabajos `verify` y `deploy` terminaron con éxito. El árbol de archivos publicado coincide exactamente con el MVP comprobado localmente. Pages utiliza GitHub Actions como origen y las actualizaciones de `main` publican automáticamente.
 
-No se han ejecutado builds Android, iOS, Windows, macOS o Linux. Las carpetas de plataforma están preparadas; faltan toolchains, firmas y pruebas en dispositivos. La migración PostgreSQL está preparada pero no se ha aplicado a una instancia real. No hay despliegue Railway ni sincronización cloud.
+No se han ejecutado builds Android, iOS, Windows, macOS o Linux. Las carpetas de plataforma están preparadas; faltan toolchains, firmas y pruebas en dispositivos. La descripción anterior conserva el historial del MVP inicial; la versión 0.2 ya usa PostgreSQL en Railway para familias conectadas. La sincronización offline familiar sigue pendiente.

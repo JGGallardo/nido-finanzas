@@ -2,13 +2,13 @@
 
 **Más calma. Más futuro.** Aplicación multiplataforma para organizar las finanzas del hogar, construida con Flutter y arquitectura local-first.
 
-[Abrir la aplicación web](https://jggallardo.github.io/nido-finanzas/) · [Repositorio](https://github.com/JGGallardo/nido-finanzas) · [Publicaciones y controles](https://github.com/JGGallardo/nido-finanzas/actions)
+[Abrir Nido Finanzas](https://nido-app-production-0bc52c40.up.railway.app/nido-finanzas/) · [Acceso desde Pages](https://jggallardo.github.io/nido-finanzas/) · [Repositorio](https://github.com/JGGallardo/nido-finanzas) · [Publicaciones y controles](https://github.com/JGGallardo/nido-finanzas/actions)
 
 ## Estado de la versión 0.2
 
 MVP local funcional con datos de demostración. Proyectos Android, iOS, web, Windows, macOS y Linux generados. La versión web es la plataforma compilada y verificada en esta etapa; las plataformas nativas requieren sus toolchains y pruebas en dispositivos antes de distribuir.
 
-Esta versión incorpora registro de cuenta familiar, login, varios integrantes por familia, invitaciones y permisos. El backend Node/Express implementa sesiones y datos financieros compartidos sobre PostgreSQL propio. La vista local permite probar el flujo completo sin provisionar servicios externos. La activación pública de estos servicios está pendiente de aprobación; el enlace de Pages continúa mostrando la entrega anterior hasta activar el backend y publicar esta versión.
+Esta versión está desplegada en Railway: registro de cuenta familiar, login, varios integrantes por familia, invitaciones y permisos. El backend Node/Express guarda sesiones y datos financieros compartidos en un PostgreSQL exclusivo de Nido, con volumen persistente y conexión privada. La web y la API comparten el mismo origen HTTPS. La vista local también permite revisar el flujo sin servicios externos.
 
 El proyecto es independiente de cualquier otro producto: almacenamiento, backend, configuración y servicios propios. La demo conserva SQLite local y funcionamiento offline. Las cuentas familiares usan la API y requieren conexión; la sincronización offline de datos familiares sigue pendiente. No hay pagos comerciales ni suscripciones.
 
@@ -97,7 +97,7 @@ flutter build web --release --base-href /nido-finanzas/ --no-web-resources-cdn
 node tool/generate_sw.mjs
 ```
 
-Los tests cubren centavos y redondeo, transferencias, signo de saldos, ventanas mensuales, subcategorías, cuotas, recurrencias, restricciones entre hogares, rollback, outbox, pagos parciales, aportes, persistencia SQLite y todos los módulos a 390, 900 y 1440 px. El backend verifica salud, respuesta explícita de sync no implementado y endpoints inexistentes.
+Los 29 tests Flutter cubren importes, transferencias, persistencia, pagos, acceso y todos los módulos a 390, 900 y 1440 px. Los 14 tests backend comprueban sesiones, invitaciones, permisos, aislamiento entre familias y transacciones idempotentes; CI los ejecuta con PostgreSQL 17. El despliegue real también se comprobó con dos usuarios ficticios y una invitación de solo lectura.
 
 Para probar el build exacto publicado en Pages:
 
@@ -113,11 +113,11 @@ El workflow `.github/workflows/pages.yml` verifica formato, análisis, tests, bu
 
 Repositorio: [JGGallardo/nido-finanzas](https://github.com/JGGallardo/nido-finanzas). GitHub Pages está configurado con **Source → GitHub Actions**. El estado de cada publicación se puede consultar en [Actions](https://github.com/JGGallardo/nido-finanzas/actions).
 
-La demo de Pages conserva almacenamiento local. La versión con cuentas familiares debe activarse junto con un servidor HTTPS y PostgreSQL independiente. Web y API se sirven desde el mismo origen para proteger las sesiones con cookies HttpOnly. La variable GitHub `NIDO_API_BASE_URL` prepara la redirección desde Pages hacia ese servicio. No publicar esta versión para usuarios reales antes de configurar y comprobar el backend.
+Pages redirige al servicio Railway para mantener web y API en el mismo origen y utilizar cookies HttpOnly. El workflow incluye la URL pública de Nido como valor predeterminado; la variable opcional `NIDO_API_BASE_URL` permite cambiarla. No contiene secretos. Los datos demo guardados anteriormente en el origen de Pages no se importan automáticamente a las familias del servidor.
 
 ## Arquitectura y siguiente etapa
 
-Consultar [cuentas familiares](docs/family-accounts.md), [arquitectura](docs/architecture.md), [próximos pasos](docs/roadmap.md) y [origen de assets SQLite](docs/web-assets.md). La próxima etapa es activar el backend independiente con PostgreSQL, verificar emails, recuperar contraseñas y desarrollar la sincronización offline familiar. Railway se configura después de autorizar el despliegue.
+Consultar [cuentas familiares y despliegue](docs/family-accounts.md), [arquitectura](docs/architecture.md), [próximos pasos](docs/roadmap.md) y [origen de assets SQLite](docs/web-assets.md). Las próximas etapas incluyen backups con restauración comprobada, verificación de emails, recuperación de contraseñas y sincronización offline familiar.
 
 Pendientes: backup/restauración, anulación transaccional de pagos y aportes, gestión completa de resumen de tarjeta, retiros/reasignación de metas, adjuntos, notificaciones, multimoneda, pruebas nativas y preparación de tiendas. Las deudas y cuotas futuras son compromisos planificados; no alteran automáticamente el saldo hasta registrar sus movimientos.
 
